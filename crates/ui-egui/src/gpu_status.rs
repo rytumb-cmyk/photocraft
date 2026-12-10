@@ -394,6 +394,19 @@ mod tests {
     use super::*;
 
     #[test]
+    fn system_info_reports_the_embedded_translation_catalog_revision() {
+        let app = PhotocraftApp::new(photocraft_engine::Session::new(), crate::Services::default());
+        let revision = crate::i18n::CRAFT_I18N_REVISION;
+        let display_revision = revision.get(..12).filter(|value| !value.is_empty()).unwrap_or("unavailable");
+        let lines = crate::i18n::with_language(crate::i18n::Lang::EN, || system_info_ui(&app));
+        assert!(
+            lines.iter().any(|line| line == &format!("Translation catalog revision: {display_revision}")),
+            "{lines:?}"
+        );
+        assert_eq!(system_info_json(&app)["translation_catalog_revision"], json!(revision));
+    }
+
+    #[test]
     fn system_info_copy_and_api_stay_english_in_czech_ui() {
         if !crate::i18n::needs_catalogs() {
             return;
